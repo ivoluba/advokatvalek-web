@@ -1,5 +1,15 @@
 (() => {
   'use strict';
+
+  const LANG = (document.documentElement.lang || 'sk').slice(0, 2);
+  let T = {
+    sk: { fill: 'Prosím, vyplňte všetky polia a potvrďte, že ste sa oboznámili s informáciami o osobných údajoch.', sending: 'Odosielam…', ok: 'Ďakujem. Správa bola odoslaná — ozvem sa vám čo najskôr.',
+          err: 'Správu sa nepodarilo odoslať. Napíšte mi, prosím, priamo na <a href="mailto:podatelna@advokatvalek.com">podatelna@advokatvalek.com</a> alebo zavolajte na <a href="tel:+421911938203">+421 911 938 203</a>.' },
+    cs: { fill: 'Prosím, vyplňte všechna pole a potvrďte, že jste se seznámili s informacemi o osobních údajích.', sending: 'Odesílám…', ok: 'Děkuji. Zpráva byla odeslána — ozvu se vám co nejdříve.',
+          err: 'Zprávu se nepodařilo odeslat. Napište mi, prosím, přímo na <a href="mailto:podatelna@advokatvalek.com">podatelna@advokatvalek.com</a> nebo zavolejte na <a href="tel:+421911938203">+421 911 938 203</a>.' },
+    en: { fill: 'Please fill in all fields and confirm that you have read the information on personal data.', sending: 'Sending…', ok: 'Thank you. Your message has been sent — I will get back to you as soon as possible.',
+          err: 'The message could not be sent. Please write to me directly at <a href="mailto:podatelna@advokatvalek.com">podatelna@advokatvalek.com</a> or call <a href="tel:+421911938203">+421 911 938 203</a>.' }
+  }; T = T[LANG] || T.sk;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
   const GOLD = '163,149,119';
@@ -275,10 +285,10 @@
         (f.closest('.field') || f.closest('.check')).classList.toggle('is-error', bad);
         if (bad) ok = false;
       });
-      if (!ok) { note.textContent = 'Prosím, vyplňte všetky polia a potvrďte, že ste sa oboznámili s informáciami o osobných údajoch.'; return; }
+      if (!ok) { note.textContent = T.fill; return; }
       const btn = form.querySelector('button[type=submit]');
       btn.disabled = true; form.classList.add('is-sending');
-      note.textContent = 'Odosielam…';
+      note.textContent = T.sending;
       try {
         const res = await fetch(form.getAttribute('action'), {
           method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' }
@@ -287,9 +297,9 @@
         if (!res.ok || !(data.ok || data.success === true || data.success === 'true')) throw new Error(data.message || 'send');
         form.reset();
         form.classList.add('is-sent');
-        note.textContent = 'Ďakujem. Správa bola odoslaná — ozvem sa vám čo najskôr.';
+        note.textContent = T.ok;
       } catch (err) {
-        note.innerHTML = 'Správu sa nepodarilo odoslať. Napíšte mi, prosím, priamo na <a href="mailto:podatelna@advokatvalek.com">podatelna@advokatvalek.com</a> alebo zavolajte na <a href="tel:+421911938203">+421 911 938 203</a>.';
+        note.innerHTML = T.err;
       } finally {
         btn.disabled = false; form.classList.remove('is-sending');
       }
